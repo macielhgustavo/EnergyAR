@@ -146,17 +146,12 @@ class ChangeObjectFragment : Fragment() {
          * pikachu.glb -> Pikachu
          * cadeira_escolar.glb -> Cadeira escolar
          */
-        val nomeModelo = arquivo
-            .removeSuffix(".glb")
-            .removeSuffix(".GLB")
-            .replace("_", " ")
-            .replaceFirstChar {
-                if (it.isLowerCase()) {
-                    it.titlecase()
-                } else {
-                    it.toString()
-                }
-            }
+        val nomeModelo = when (arquivo) {
+            "neutrofilo.glb" -> "Neutrófilo"
+            "plane.glb" -> "Plano"
+            "sofa.glb" -> "Sofá"
+            else -> arquivo.substringBeforeLast('.').replace('_', ' ').replaceFirstChar { it.titlecase() }
+        }
 
         val nome = TextView(requireContext()).apply {
 
