@@ -90,6 +90,8 @@ class CameraFragment : Fragment() {
 
     private var currentModelFile = "sensor.glb"
 
+    private val locationController = LocalizacaoController(this)
+
     private lateinit var sharedViewModel: SharedModelViewModel
 
     private val permissionLauncher =
@@ -146,6 +148,7 @@ class CameraFragment : Fragment() {
         }
         view.findViewById<Button>(R.id.resetGame).setOnClickListener {
             sharedViewModel.resetCollection()
+            locationController.reiniciar()
             loadModel()
         }
         sharedViewModel.lives.observe(viewLifecycleOwner) { lives ->
@@ -155,6 +158,8 @@ class CameraFragment : Fragment() {
         view.findViewById<Button>(R.id.playAgain).setOnClickListener {
             sharedViewModel.resetCollection()
             view.findViewById<View>(R.id.gameOver).visibility = View.GONE
+            locationController.reiniciar()
+            locationController.setPartidaEncerrada(false)
             checkAvailability()
             updateSound()
         }
@@ -188,6 +193,10 @@ class CameraFragment : Fragment() {
             }
         }
 
+        locationController.setPartidaEncerrada(sharedViewModel.gameOver)
+        locationController.conectar(view.findViewById(R.id.locationPanel)) { arquivo ->
+            sharedViewModel.selectModel(arquivo)
+        }
         if (!sharedViewModel.gameOver) checkAvailability()
     }
 
@@ -870,6 +879,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun showGameOver(view: View) {
+        locationController.setPartidaEncerrada(true)
         availabilityJob?.cancel()
         clearScene()
         mode = Mode.CHECKING
