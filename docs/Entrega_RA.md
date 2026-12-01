@@ -1,44 +1,28 @@
-# Continuação da aula de RA — Gustavo Maciel
+# EnergyAR
 
-- Fork: https://github.com/macielhgustavo/EnergyAR
-- Branch: https://github.com/macielhgustavo/EnergyAR/tree/aula-ra-objetos-interacao-som
-- Atualização SceneView: https://github.com/macielhgustavo/EnergyAR/tree/feature/sceneview-energyar
+A missão é encontrar e coletar três componentes de energia em Ponta Grossa: sensor, filtro e bateria.
 
-## Nova funcionalidade
-Missão de coleta em realidade aumentada. O jogador escolhe o sensor e o filtro na aba de modelos, posiciona cada objeto sobre uma superfície horizontal e toca em **Coletar**. Cada objeto rende 10 pontos uma única vez por rodada. Ao coletar os dois, a missão termina com 20 pontos. O botão Reiniciar missão limpa a pontuação. O estado é mantido ao trocar de tela durante a sessão.
+- **GPS e pontos.** A entrada no raio de 100 m de um ponto mostra o modelo local. Cada componente novo vale 10 pontos, até 30. Revisitar o ponto, encontrar o mesmo modelo em outro local ou apenas escolher um modelo na galeria não acrescenta pontos. Após sair do raio de 125 m, uma nova visita pode ser detectada.
+- **Coleta.** O botão Coletar guarda um componente encontrado. Em um aparelho com ARCore e rastreamento ativo, posicione o modelo em uma superfície antes de coletar. Nos modos de prévia, a coleta é simulada.
+- **Game Over.** Comece com três vidas. Cada toque em Coletar com um modelo que não pertence à missão tira uma vida. Aos zero, a cena, o GPS, a pontuação e o som pausam. Jogar novamente restaura as vidas e limpa a pontuação e os componentes registrados.
+- **Endereço.** O geocodificador tenta exibir o endereço atual. Nos locais cadastrados, a descrição do ponto serve de referência se o serviço não estiver disponível.
 
-## Implementações
-- Dois novos modelos GLB originais: sensor.glb e filtro.glb.
-- Coleta protegida por carregamento, ancoragem e rastreamento.
-- Contador, conclusão da missão e reinício.
-- Som ambiente em loop, com botão para ligar/desligar, pausa ao sair da tela e liberação do player.
-- Correção da permissão de câmera, observação do ViewModel e descarte de modelos.
-- Compilação, testes e lint pelo GitHub Actions.
+## Coordenadas para o emulador
 
-## Teste no celular e capturas — pendentes
-Não há aparelho físico conectado ao ambiente de desenvolvimento. Portanto, esta seção é um roteiro de teste, não um registro de teste executado.
+Use **Extended Controls → Location**. No painel, a ordem é latitude e longitude. Em `adb emu geo fix`, a ordem é longitude e latitude.
 
-1. Instale o APK EnergyAR-debug gerado pelo Actions em um Android compatível com ARCore.
-2. Permita a câmera. Em uma área iluminada, mova o celular até encontrar uma superfície horizontal.
-3. Selecione Sensor, posicione e tire um print com o objeto renderizado em RA antes de coletar.
-4. Colete e confira 10 pontos. Tente escolher Sensor novamente: ele não deve pontuar duas vezes.
-5. Selecione Filtro, posicione, tire outro print e colete: devem aparecer 20 pontos e missão concluída.
-6. Troque de aba e confira a pontuação. Reinicie e confira 0 pontos.
-7. Teste som ligado/desligado, saída da tela, segundo plano e retorno.
-8. Teste negar a câmera, sair da tela durante o carregamento e voltar.
+| Ponto | Latitude | Longitude | Modelo |
+| --- | ---: | ---: | --- |
+| Praça Marechal Floriano Peixoto | -25.097832 | -50.158968 | Sensor |
+| Estação Saudade | -25.093350 | -50.153233 | Filtro |
+| Parque Monteiro Lobato | -25.067722 | -50.149583 | Bateria |
+| Buraco do Padre | -25.140285 | -50.051437 | Sensor |
+| Parque Estadual de Vila Velha | -25.246317 | -50.021228 | Bateria |
 
-As duas capturas reais devem ser anexadas à entrega após o teste no aparelho. Imagens ilustrativas não comprovam execução em RA.
+## Roteiro de verificação
 
-## Compatibilidade com a nova branch do professor
-
-O EnergyAR adapta a `feature-sceneview` do AndroidAppTemplateAR (commit `ed416147360d2cf6a823c8fc512513747280e88c`) ao jogo existente. SceneView 2.2.1 substitui a API antiga, e CameraX 1.5.3 permite uma prévia em dispositivos sem ARCore.
-
-Roteiro adicional, ainda pendente de execução em aparelho/emulador:
-
-1. No emulador, confira a indicação de simulação, o modelo 3D e a coleta dos dois objetos.
-2. Negue a câmera: deve surgir uma cena 3D sem câmera, com coleta simulada.
-3. Em aparelho sem ARCore instalado, confirme a prévia sobre a câmera, sem promessa de ancoragem real.
-4. Em aparelho compatível, confirme que Coletar só fica disponível depois da ancoragem e com rastreamento ativo. Interrompa o rastreamento e confira o bloqueio da coleta.
-5. Troque de modelo durante o carregamento e navegue repetidamente entre as abas; a seleção mais recente deve prevalecer.
-6. Confira pausa do som e retomada da câmera após segundo plano. Se o rastreamento permanecer indisponível por aproximadamente 15 segundos em primeiro plano, deve iniciar a prévia. A câmera indisponível por aproximadamente 8 segundos deve dar lugar à cena sem câmera.
-
+1. Abra a câmera, permita a localização precisa e envie as coordenadas da praça. Confira o endereço e os 10 pontos. Colete o sensor.
+2. Envie o ponto da Estação Saudade e confira os 20 pontos. Envie as coordenadas do Buraco do Padre e confira que o sensor repetido mantém os 20 pontos.
+3. Envie o Parque Monteiro Lobato e confira os 30 pontos. Para demonstrar a derrota, deixe pelo menos um componente sem coletar e abra um modelo de distração na galeria, por exemplo o sofá. Toque em Coletar três vezes.
+4. Confira o Game Over e toque em Jogar novamente. Verifique as três vidas e a pontuação reiniciada.
+5. Em um telefone com ARCore, repita o posicionamento em uma superfície real e confirme que a coleta depende do rastreamento. No emulador, confira os modelos em modo de prévia.

@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 class SharedModelViewModel : ViewModel() {
     val selectedModel = MutableLiveData("sensor.glb")
     private var progress = CollectionProgress()
-    private val _collection = MutableLiveData(progress.collected)
-    val collection: LiveData<Set<String>> = _collection
+    private val _mission = MutableLiveData(progress)
+    val mission: LiveData<CollectionProgress> = _mission
     private val _lives = MutableLiveData(STARTING_LIVES)
     val lives: LiveData<Int> = _lives
     val gameOver: Boolean get() = _lives.value == 0
@@ -18,12 +18,22 @@ class SharedModelViewModel : ViewModel() {
         if (!gameOver) selectedModel.value = modelPath
     }
 
+    fun discover(path: String) {
+        if (gameOver) return
+        val next = progress.discover(path)
+        if (next != progress) {
+            progress = next
+            _mission.value = progress
+        }
+        selectModel(path)
+    }
+
     fun collect(path: String): Boolean {
         if (gameOver) return false
         val next = progress.collect(path)
         if (next == progress) return false
         progress = next
-        _collection.value = progress.collected
+        _mission.value = progress
         return true
     }
 
@@ -34,7 +44,7 @@ class SharedModelViewModel : ViewModel() {
 
     fun resetCollection() {
         progress = CollectionProgress()
-        _collection.value = progress.collected
+        _mission.value = progress
         _lives.value = STARTING_LIVES
     }
 

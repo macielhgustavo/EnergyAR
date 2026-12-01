@@ -37,7 +37,9 @@ class LocalizacaoController(
 
     private data class Lugar(
         val latitude: Double,
-        val longitude: Double
+        val longitude: Double,
+        val endereco: String,
+        val modelo: String
     )
 
     companion object {
@@ -56,23 +58,11 @@ class LocalizacaoController(
      * O raio é calculado a partir de cada coordenada.
      */
     private val lugares = listOf(
-        // Catedral Sant'Ana
-        Lugar(
-            latitude = -25.097922,
-            longitude = -50.159264
-        ),
-
-        // Igreja dos Polacos
-        Lugar(
-            latitude = -25.094904,
-            longitude = -50.163075
-        ),
-
-        // Parque Estadual de Vila Velha
-        Lugar(
-            latitude = -25.246243,
-            longitude = -50.021782
-        )
+        Lugar(-25.097832, -50.158968, "Praça Marechal Floriano Peixoto, Centro", "sensor.glb"),
+        Lugar(-25.093350, -50.153233, "Rua Fernandes Pinheiro, 77, Centro", "filtro.glb"),
+        Lugar(-25.067722, -50.149583, "Parque Monteiro Lobato, Jardim Carvalho", "bateria.glb"),
+        Lugar(-25.140285, -50.051437, "Buraco do Padre, Itaiacoca", "sensor.glb"),
+        Lugar(-25.246317, -50.021228, "BR-376, km 515, Vila Velha", "bateria.glb")
     )
 
     private var manager: LocationManager? = null
@@ -85,7 +75,6 @@ class LocalizacaoController(
 
     private var aoEncontrarModelo: ((String) -> Unit)? = null
 
-    private var modelos: List<String> = emptyList()
     private var lugarAtual: Lugar? = null
 
     private var monitorando = false
@@ -128,15 +117,6 @@ class LocalizacaoController(
         manager = context.getSystemService(
             Context.LOCATION_SERVICE
         ) as LocationManager
-
-        modelos = runCatching {
-            context.assets.list("")
-                ?.filter { arquivo ->
-                    arquivo.endsWith(".glb", ignoreCase = true)
-                }
-                ?.sorted()
-                ?: emptyList()
-        }.getOrDefault(emptyList())
 
         criarPainel(parent)
 
@@ -402,12 +382,8 @@ class LocalizacaoController(
             }
             ?: return
 
-        if (modelos.isEmpty()) return
-
         lugarAtual = lugarEncontrado
-
-        // Não exibe mensagens sobre o objeto ou o local.
-        aoEncontrarModelo?.invoke(modelos.random())
+        aoEncontrarModelo?.invoke(lugarEncontrado.modelo)
     }
 
     private fun distancia(
@@ -447,7 +423,11 @@ class LocalizacaoController(
             return
         }
 
-        if (enderecoJob?.isActive == true) return
+        enderecoJob?.cancel()
+        val localConhecido = lugares.minByOrNull { distancia(location, it) }
+            ?.takeIf { distancia(location, it) <= RAIO_ENTRADA }
+        val referencia = localConhecido?.let { "${it.endereco}, Ponta Grossa" }
+        enderecoView?.text = referencia ?: "Obtendo endereço atual…"
 
         ultimaConsultaEndereco = Location(location)
         instanteConsultaEndereco = agora
@@ -488,10 +468,8 @@ class LocalizacaoController(
                 }
             }
 
-            enderecoAtual = endereco
-
-            enderecoView?.text = enderecoAtual
-                ?: "Endereço atual indisponível."
+            enderecoAtual = endereco ?: referencia
+            enderecoView?.text = enderecoAtual ?: "Endereço atual indisponível."
         }
     }
 

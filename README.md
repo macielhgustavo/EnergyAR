@@ -82,11 +82,12 @@ Adaptação da branch [feature-sceneview do professor Jailton](https://github.co
 - Câmera negada, ausente ou indisponível: cena 3D sem câmera.
 - Falha ou falta prolongada de rastreamento: retorno automático à prévia. Não encontrar uma superfície, por si só, não dispara essa troca.
 - A prévia identifica a coleta como **simulação**. Ela não comprova funcionamento em RA.
-- Em RA, a coleta exige um objeto ancorado e rastreamento ativo; a pontuação continua limitada a uma coleta por objeto por rodada.
+- Em RA, a coleta exige um objeto ancorado e rastreamento ativo; a coleta exige um encontro por localização na partida.
 
 O som pausa em segundo plano e é liberado ao sair da tela. A câmera é opcional no manifesto. A compilação, os testes e o lint são executados pelo workflow Android, que também disponibiliza o APK de depuração.
 
-## Continuação — missão de coleta
+## Missão, pontuação e Game Over
 
-Dois novos modelos GLB (sensor e filtro), coleta com 10 pontos por objeto e som ambiente controlável. Consulte [a descrição e o roteiro de teste no celular](docs/Entrega_RA.md). O teste físico e as capturas reais de RA permanecem pendentes.
+Encontre por GPS um sensor, um filtro e uma bateria e colete os três componentes. Cada modelo encontrado pela primeira vez rende 10 pontos. Três tentativas de coletar itens incorretos encerram a partida.
 
+O [roteiro de teste e entrega](docs/Entrega_RA.md) lista as coordenadas dos cinco pontos e os passos para conferir as regras.

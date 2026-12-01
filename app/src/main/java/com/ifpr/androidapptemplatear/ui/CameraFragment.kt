@@ -137,9 +137,10 @@ class CameraFragment : Fragment() {
                 SharedModelViewModel::class.java
             ]
 
-        sharedViewModel.collection.observe(viewLifecycleOwner) { progress ->
+        sharedViewModel.mission.observe(viewLifecycleOwner) { progress ->
             view.findViewById<TextView>(R.id.score).text =
-                getString(R.string.score_format, progress.size * 10, progress.size)
+                getString(R.string.score_format, progress.score, progress.collected.size, CollectionProgress.targets.size)
+            collectButton?.isEnabled = canCollect()
         }
         collectButton?.setOnClickListener { collectModel() }
         soundButton?.setOnClickListener {
@@ -158,6 +159,7 @@ class CameraFragment : Fragment() {
         view.findViewById<Button>(R.id.playAgain).setOnClickListener {
             sharedViewModel.resetCollection()
             view.findViewById<View>(R.id.gameOver).visibility = View.GONE
+            sharedViewModel.selectModel("sensor.glb")
             locationController.reiniciar()
             locationController.setPartidaEncerrada(false)
             checkAvailability()
@@ -195,7 +197,10 @@ class CameraFragment : Fragment() {
 
         locationController.setPartidaEncerrada(sharedViewModel.gameOver)
         locationController.conectar(view.findViewById(R.id.locationPanel)) { arquivo ->
-            sharedViewModel.selectModel(arquivo)
+            sharedViewModel.discover(arquivo)
+            if (arquivo == currentModelFile && mode != Mode.AR && modelNode != null) {
+                statusText?.text = previewMessage()
+            }
         }
         if (!sharedViewModel.gameOver) checkAvailability()
     }
@@ -384,12 +389,10 @@ class CameraFragment : Fragment() {
                                 "Mova o aparelho devagar sobre uma superfície."
                             }
                     } else {
-                        statusText?.text = if (canCollect()) {
-                            getString(R.string.ready_collect)
-                        } else if (!arTracking) {
+                        statusText?.text = if (!arTracking) {
                             "Rastreamento perdido. Aponte para o objeto para coletar."
                         } else {
-                            getString(R.string.model_placed)
+                            getString(modelHint())
                         }
                     }
                 }
@@ -638,10 +641,6 @@ class CameraFragment : Fragment() {
         removeModel()
         val expectedModel = ++modelGeneration
         placeButton?.isEnabled = false
-        if (currentModelFile in sharedViewModel.collection.value.orEmpty()) {
-            statusText?.setText(R.string.already_collected)
-            return
-        }
         statusText?.setText(R.string.loading_model)
         val location = modelLocation(currentModelFile)
 
@@ -738,8 +737,7 @@ class CameraFragment : Fragment() {
             model.isEditable = false
             ar.planeRenderer.isVisible = false
             collectButton?.isEnabled = canCollect()
-            statusText?.setText(if (currentModelFile in CollectionProgress.targets)
-                R.string.ready_collect else R.string.model_placed)
+            statusText?.setText(modelHint())
 
         } catch (_: Exception) {
             statusText?.text =
@@ -845,15 +843,22 @@ class CameraFragment : Fragment() {
 
     private fun previewMessage(): String {
         val label = if (mode == Mode.CAMERA) "Prévia sobre a câmera" else "Prévia 3D sem câmera"
-        return "$label • simulação sem ancoragem real. " +
-            if (currentModelFile in CollectionProgress.targets) getString(R.string.preview_collect)
-            else getString(R.string.wrong_model_hint)
+        return "$label • simulação sem ancoragem real. ${getString(modelHint())}"
+    }
+
+    private fun modelHint(): Int = when {
+        currentModelFile in sharedViewModel.mission.value?.collected.orEmpty() -> R.string.already_collected
+        currentModelFile in sharedViewModel.mission.value?.discovered.orEmpty() -> R.string.ready_collect
+        currentModelFile in CollectionProgress.targets -> R.string.location_required
+        else -> R.string.wrong_model_hint
     }
 
     private fun canCollect(): Boolean {
         if (sharedViewModel.gameOver || modelNode == null ||
-            sharedViewModel.collection.value.orEmpty().size == CollectionProgress.targets.size ||
-            currentModelFile in sharedViewModel.collection.value.orEmpty()) return false
+            sharedViewModel.mission.value?.collected.orEmpty().size == CollectionProgress.targets.size ||
+            currentModelFile in sharedViewModel.mission.value?.collected.orEmpty()) return false
+        if (currentModelFile in CollectionProgress.targets &&
+            currentModelFile !in sharedViewModel.mission.value?.discovered.orEmpty()) return false
         return when (mode) {
             Mode.AR -> arTracking && anchorNode?.anchor?.trackingState == TrackingState.TRACKING
             Mode.CAMERA, Mode.STATIC -> true
@@ -872,7 +877,7 @@ class CameraFragment : Fragment() {
             loadJob?.cancel()
             modelGeneration++
             removeModel()
-            val message = getString(if (sharedViewModel.collection.value.orEmpty().size ==
+            val message = getString(if (sharedViewModel.mission.value?.collected.orEmpty().size ==
                 CollectionProgress.targets.size) R.string.mission_complete else R.string.next_object)
             statusText?.text = if (mode == Mode.AR) message else "Simulação • $message"
         }
@@ -885,7 +890,7 @@ class CameraFragment : Fragment() {
         mode = Mode.CHECKING
         updateSound()
         view.findViewById<TextView>(R.id.finalScore).text =
-            getString(R.string.final_score, sharedViewModel.collection.value.orEmpty().size * 10)
+            getString(R.string.final_score, sharedViewModel.mission.value?.score ?: 0)
         view.findViewById<View>(R.id.gameOver).apply {
             visibility = View.VISIBLE
             bringToFront()
