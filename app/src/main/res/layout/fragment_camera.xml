@@ -7,6 +7,10 @@
         android:orientation="vertical" android:padding="16dp" android:background="#CC101820">
         <TextView android:id="@+id/score" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/initial_score" android:textColor="#FFFFFF" android:textSize="20sp" />
+        <TextView android:id="@+id/lives" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/starting_lives" android:textColor="#FFE290" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/life_rule" android:textColor="#FFFFFF" />
         <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/find_surface" android:textColor="#FFFFFF" android:paddingTop="8dp" />
     </LinearLayout>
@@ -21,5 +25,25 @@
             <Button android:id="@+id/resetGame" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/reset_game" />
         </LinearLayout>
     </LinearLayout>
+    <FrameLayout android:id="@+id/gameOver" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:visibility="gone"
+        android:clickable="true" android:focusable="true" android:background="#101820">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center" android:orientation="vertical"
+            android:padding="28dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/game_over" android:textColor="#FFFFFF"
+                android:textStyle="bold" android:textSize="36sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center"
+                android:text="@string/game_over_reason" android:textColor="#FFE290" android:textSize="17sp" />
+            <TextView android:id="@+id/finalScore" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:textColor="#FFFFFF" android:textSize="18sp" />
+            <Button android:id="@+id/playAgain" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                android:text="@string/play_again" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>
 

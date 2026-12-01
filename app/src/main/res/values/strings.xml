@@ -24,8 +24,18 @@
     <string name="score_format">%1$d pontos • %2$d/2 objetos</string>
     <string name="initial_score">0 pontos • 0/2 objetos</string>
     <string name="place_model">Posicionar objeto</string>
-    <string name="collect_model">Coletar (+10 pontos)</string>
+    <string name="collect_model">Coletar</string>
     <string name="sound_on">Som: ligado</string>
     <string name="sound_off">Som: desligado</string>
     <string name="reset_game">Reiniciar missão</string>
+    <string name="starting_lives">Vidas: 3</string>
+    <string name="lives_format">Vidas: %1$d</string>
+    <string name="life_rule">Cada item incorreto custa uma vida.</string>
+    <string name="game_over">Game Over</string>
+    <string name="game_over_reason">Suas vidas acabaram após três tentativas de coleta incorretas.</string>
+    <string name="final_score">Pontuação final: %1$d</string>
+    <string name="play_again">Jogar novamente</string>
+    <string name="preview_collect">Toque em Coletar para simular a missão.</string>
+    <string name="wrong_model_hint">Este modelo não pertence à missão de energia.</string>
+    <string name="wrong_model">Item incorreto. Você perdeu uma vida.</string>
 </resources>

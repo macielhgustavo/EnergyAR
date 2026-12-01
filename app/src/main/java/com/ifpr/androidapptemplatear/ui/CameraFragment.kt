@@ -96,7 +96,7 @@ class CameraFragment : Fragment() {
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { granted ->
-            if (container != null) {
+            if (container != null && !sharedViewModel.gameOver) {
                 when {
                     !granted -> startPreview(useCamera = false)
                     pendingAr -> startAr()
@@ -148,6 +148,16 @@ class CameraFragment : Fragment() {
             sharedViewModel.resetCollection()
             loadModel()
         }
+        sharedViewModel.lives.observe(viewLifecycleOwner) { lives ->
+            view.findViewById<TextView>(R.id.lives).text = getString(R.string.lives_format, lives)
+            if (lives == 0) showGameOver(view)
+        }
+        view.findViewById<Button>(R.id.playAgain).setOnClickListener {
+            sharedViewModel.resetCollection()
+            view.findViewById<View>(R.id.gameOver).visibility = View.GONE
+            checkAvailability()
+            updateSound()
+        }
         updateSound()
 
         val selectedModel = sharedViewModel.selectedModel.value
@@ -178,7 +188,7 @@ class CameraFragment : Fragment() {
             }
         }
 
-        checkAvailability()
+        if (!sharedViewModel.gameOver) checkAvailability()
     }
 
     /**
@@ -613,6 +623,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun loadModel() {
+        if (sharedViewModel.gameOver) return
         val scene = sceneView ?: return
         loadJob?.cancel()
         removeModel()
@@ -826,12 +837,13 @@ class CameraFragment : Fragment() {
     private fun previewMessage(): String {
         val label = if (mode == Mode.CAMERA) "Prévia sobre a câmera" else "Prévia 3D sem câmera"
         return "$label • simulação sem ancoragem real. " +
-            if (currentModelFile in CollectionProgress.targets) "Toque em Coletar para simular a missão."
-            else "Escolha sensor ou filtro para a missão."
+            if (currentModelFile in CollectionProgress.targets) getString(R.string.preview_collect)
+            else getString(R.string.wrong_model_hint)
     }
 
     private fun canCollect(): Boolean {
-        if (modelNode == null || currentModelFile !in CollectionProgress.targets ||
+        if (sharedViewModel.gameOver || modelNode == null ||
+            sharedViewModel.collection.value.orEmpty().size == CollectionProgress.targets.size ||
             currentModelFile in sharedViewModel.collection.value.orEmpty()) return false
         return when (mode) {
             Mode.AR -> arTracking && anchorNode?.anchor?.trackingState == TrackingState.TRACKING
@@ -842,6 +854,11 @@ class CameraFragment : Fragment() {
 
     private fun collectModel() {
         if (!canCollect()) return
+        if (currentModelFile !in CollectionProgress.targets) {
+            sharedViewModel.loseLife()
+            if (!sharedViewModel.gameOver) statusText?.setText(R.string.wrong_model)
+            return
+        }
         if (sharedViewModel.collect(currentModelFile)) {
             loadJob?.cancel()
             modelGeneration++
@@ -852,9 +869,22 @@ class CameraFragment : Fragment() {
         }
     }
 
+    private fun showGameOver(view: View) {
+        availabilityJob?.cancel()
+        clearScene()
+        mode = Mode.CHECKING
+        updateSound()
+        view.findViewById<TextView>(R.id.finalScore).text =
+            getString(R.string.final_score, sharedViewModel.collection.value.orEmpty().size * 10)
+        view.findViewById<View>(R.id.gameOver).apply {
+            visibility = View.VISIBLE
+            bringToFront()
+        }
+    }
+
     private fun updateSound() {
         soundButton?.setText(if (sharedViewModel.soundEnabled) R.string.sound_on else R.string.sound_off)
-        if (sharedViewModel.soundEnabled && isResumed) {
+        if (sharedViewModel.soundEnabled && !sharedViewModel.gameOver && isResumed) {
             if (player == null) player = MediaPlayer.create(requireContext(), R.raw.ambiente)?.apply {
                 isLooping = true
                 setVolume(0.25f, 0.25f)
@@ -869,7 +899,7 @@ class CameraFragment : Fragment() {
     }
 
     override fun onPause() {
-        player?.pause()
+        if (player?.isPlaying == true) player?.pause()
         super.onPause()
     }
 
