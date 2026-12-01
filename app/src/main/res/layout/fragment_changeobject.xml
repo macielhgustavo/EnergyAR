@@ -12,9 +12,10 @@
 
     <ImageView
         android:id="@+id/titleImage"
-        android:layout_width="150dp"
+        android:layout_width="88dp"
         android:layout_height="wrap_content"
-        android:src="@mipmap/ic_launcher_round"
+        android:src="@drawable/ic_energyar_mark"
+        android:contentDescription="@string/app_name"
         android:adjustViewBounds="true"
         android:layout_marginVertical="10dp"
         android:background="@android:color/transparent"
